@@ -1,0 +1,17 @@
+# بالای فایل
+try:
+    from dena_ml import predict_for_analyzer
+except ImportError:
+    predict_for_analyzer = None
+
+# داخل analyze_symbol، بعد از محاسبه buy_score و sell_score:
+if predict_for_analyzer:
+    ml = predict_for_analyzer(symbol)
+    if ml:
+        # اگر ML هم‌جهت با سیگنال بود، امتیاز بیشتر
+        if ml["direction"] == "BUY" and buy_score >= 50:
+            buy_score += int(ml["confidence"] / 5)
+            buy_reasons.append(f"ML: احتمال صعود {ml['prob_up']}%")
+        elif ml["direction"] == "SELL" and sell_score >= 50:
+            sell_score += int(ml["confidence"] / 5)
+            sell_reasons.append(f"ML: احتمال نزول {ml['prob_down']}%")
